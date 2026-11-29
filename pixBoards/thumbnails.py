@@ -94,8 +94,14 @@ def add_thumbnails(boards, config, cache, workers: int = 4) -> Dict[str, int]:
             logger.warning(f"no thumbnail for {src}: {e}")
             return False
 
+    if todo:
+        logger.info(f"thumbnails: making {len(todo)} (big images only; reused on later runs)")
+    made = 0
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        made = sum(pool.map(work, todo))
+        for n, ok in enumerate(pool.map(work, todo), 1):
+            made += ok
+            if n % 50 == 0 and n < len(todo):
+                logger.info(f"thumbnails: {n}/{len(todo)}")
 
     used = 0
     for path, digest in hashes.items():

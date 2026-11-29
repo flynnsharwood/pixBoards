@@ -1,9 +1,16 @@
 # Changelog
 
 ## 2.2.0
-- Planned, not implemented yet (no change in behaviour from 2.1.0): a database of file hashes
-  and links kept in the masterDir, on by default and switchable in the config. See "Planned"
-  in the README and `docs/tasks.md`.
+- File database in the masterDir (`pixboards.sqlite3`, on by default; `local_db: false` turns it
+  off, `local_db_file` moves it). Every build records each file's MD5, size, dimensions and file
+  name, and every hosted link (same columns as `image_cache`). It stores no local paths, so it
+  is safe to publish with `--gitPush`, and takes about 160 bytes per file. Local and `--upload`
+  builds of a config share it.
+- `--upload` uses links from the file database when PostgreSQL has none (and copies them into
+  PostgreSQL), and `--upload --useSaved` works when the PostgreSQL server can't be reached.
+- `--upload` shows its progress: the number of files and folders, then for each folder how many
+  files are already linked and how many will be uploaded, and a line for every upload (size,
+  time, account). Hashing or reading many new files, and making thumbnails, also log progress.
 
 ## 2.1.0
 - Optional thumbnails (`thumbnails: true` in the config, or `--thumbnails`): big local images

@@ -35,7 +35,9 @@ one board per folder, nested like the folders themselves.
   - `--upload` sends new files to [imgchest](https://imgchest.com) and caches their links in
     PostgreSQL by content hash, so a file is never uploaded twice, even after it is renamed or
     moved;
-  - `--gitPush` publishes the result to a GitHub Pages repo.
+  - `--gitPush` publishes the result to a GitHub Pages repo;
+  - a small file database in the masterDir (`pixboards.sqlite3`, on by default) keeps every
+    file's hash and uploaded link, so `--upload --useSaved` rebuilds work without PostgreSQL.
 - **Viewer features:**
   - lightbox;
   - keyboard navigation (←/→ to change page, R for a random page, J to switch layout);
@@ -176,15 +178,6 @@ For a first upload of thousands of files, use the companion bulk uploader,
 - It uploads one imgchest post per folder and can resume after an interruption.
 - It fills the same `image_cache` table, so `pixboards --upload --useSaved` can use its links
   straight away.
-
-## Planned
-
-- **A file database in the output folder** (next minor release; not implemented yet). Each
-  build will keep a small SQLite file in the masterDir with every file's MD5, size, dimensions
-  and uploaded link(s). The site folder then carries its own hash → link map: `--useSaved`
-  rebuilds work without PostgreSQL, and the folder can move to another machine. It will be on
-  by default (`local_db: true`, about a few hundred bytes per image) and can be turned off in
-  the config.
 
 ## Development
 

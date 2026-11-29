@@ -7,6 +7,7 @@ import logging
 import mimetypes
 import os
 import re
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional
@@ -368,6 +369,14 @@ def sidecar_link(image_path: Path) -> Optional[str]:
     return line if line.startswith(("http://", "https://")) else None
 
 
+def _size(path: Path) -> str:
+    try:
+        n = path.stat().st_size
+    except OSError:
+        return "? MB"
+    return f"{n / 1_000_000:.1f} MB" if n >= 100_000 else f"{n / 1000:.0f} kB"
+
+
 # --- main entry point -------------------------------------------------------
 def process_images(
     image_paths: List[Path],
@@ -378,22 +387,54 @@ def process_images(
     use_saved: bool = False,
     skipped_log_file=SKIPPED_LOG,
     uploader=None,
+    local_db=None,
+    label: str = "",
 ) -> List[MediaItem]:
     """Resolve every file to a hosted link, in the order given.
 
-    Order of preference: sidecar link (with --sidecar), cached link (by MD5),
-    fresh upload (unless --useSaved). Files that end up without a link are
-    left out and written to ``skipped_log_file``. Each upload is committed
-    straight away, so a later failure never loses links that were uploaded.
-    Database errors roll back and propagate to the caller.
+    Order of preference: sidecar link (with --sidecar), cached link (by MD5, from
+    PostgreSQL, then from the masterDir's file database ``local_db``), fresh upload
+    (unless --useSaved). Files that end up without a link are left out and written to
+    ``skipped_log_file``. Each upload is committed straight away, so a later failure never
+    loses links that were uploaded. Database errors roll back and propagate to the caller.
+
+    ``conn`` may be None (no PostgreSQL server; only with --useSaved and a ``local_db``):
+    links then come from ``local_db`` alone. Links found only in ``local_db`` are copied
+    into PostgreSQL when there is a connection.
     """
     uploader = uploader or Uploader()
-    hashes = cache.hashes(image_paths)
-    try:
-        cached = lookup_links(conn, table_name, set(hashes.values()))
-    except Exception:
-        conn.rollback()
-        raise
+    if local_db is not None:  # every scanned file, linked or not
+        hashes = local_db.record_files(image_paths, cache)
+    else:
+        hashes = cache.hashes(image_paths)
+    cached = {}
+    if conn is not None:
+        try:
+            cached = lookup_links(conn, table_name, set(hashes.values()))
+        except Exception:
+            conn.rollback()
+            raise
+    local_only = {}
+    if local_db is not None:
+        local_only = {
+            h: link for h, link in local_db.lookup_links(hashes.values()).items() if h not in cached
+        }
+        cached.update(local_only)
+
+    label = label or "upload"
+    pending = [p for p in image_paths if hashes.get(p) and hashes[p] not in cached]
+    logger.info(
+        f"{label}: {len(image_paths)} files, {len(image_paths) - len(pending)} already linked"
+        + (f" ({len(local_only)} from the file database)" if local_only else "")
+        + (
+            f", {len(pending)} not linked (--useSaved: skipped)"
+            if use_saved and pending
+            else f", {len(pending)} to upload"
+            if pending
+            else ""
+        )
+    )
+    attempted = 0
 
     items: List[MediaItem] = []
     skipped = []
@@ -409,32 +450,49 @@ def process_images(
         try:
             if use_sidecar:
                 link = sidecar_link(path)
-                if link:
+                if link and conn is not None:
                     save_link(conn, table_name, hash_val, link, path.name)
                     conn.commit()
 
             if link is None and hash_val in cached:
                 link = cached[hash_val]
-                backfill.append((path.name, hash_val))
+                if hash_val in local_only and conn is not None:
+                    save_link(conn, table_name, hash_val, link, path.name)
+                    conn.commit()
+                else:
+                    backfill.append((path.name, hash_val))
 
             if link is None and not use_saved:
+                attempted += 1
+                started = time.monotonic()
                 try:
                     link = uploader(path)
                 except UploadError as e:
                     skipped.append((path, f"upload failed: {e}"))
+                    logger.warning(
+                        f"{label}: upload {attempted}/{len(pending)} failed: {path.name}: {e}"
+                    )
                     continue
-                save_link(
-                    conn,
-                    table_name,
-                    hash_val,
-                    link,
-                    path.name,
-                    account=getattr(uploader, "account", None),
+                logger.info(
+                    f"{label}: uploaded {attempted}/{len(pending)} {path.name} "
+                    f"({_size(path)}, {time.monotonic() - started:.1f} s"
+                    + (
+                        f", account '{uploader.account}'"
+                        if getattr(uploader, "account", None)
+                        else ""
+                    )
+                    + f"; {getattr(uploader, 'uploaded', attempted)} this run)"
                 )
-                conn.commit()
+                account = getattr(uploader, "account", None)
+                if conn is not None:
+                    save_link(conn, table_name, hash_val, link, path.name, account=account)
+                    conn.commit()
+                if local_db is not None:
+                    local_db.save_link(hash_val, link, path.name, account=account)
                 logger.debug(f"uploaded {path} -> {link}")
         except Exception:
-            conn.rollback()
+            if conn is not None:
+                conn.rollback()
             raise
 
         if link is None:
@@ -442,12 +500,13 @@ def process_images(
             continue
         items.append(MediaItem(src=link, path=path, hash=hash_val))
 
-    try:
-        backfill_filenames(conn, table_name, backfill)
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
+    if conn is not None:
+        try:
+            backfill_filenames(conn, table_name, backfill)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
 
     if skipped:
         os.makedirs(os.path.dirname(skipped_log_file) or ".", exist_ok=True)

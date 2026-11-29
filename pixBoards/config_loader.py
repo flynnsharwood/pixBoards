@@ -102,6 +102,10 @@ def build_config(args):
     config["thumbnails"] = bool(_override(args, "thumbnails", config.get("thumbnails"), False))
     config["thumb_min_kb"] = int(config.get("thumb_min_kb") or 1024)
     config["thumb_size"] = int(config.get("thumb_size") or 600)
+    # file database of hashes and links in the masterDir (on unless turned off)
+    config["local_db"] = bool(config.get("local_db", True))
+    if config.get("local_db_file"):
+        config["local_db_file"] = expand_path(config["local_db_file"])
     # imgchest accounts to upload with, in order (--account overrides the config)
     accounts = getattr(args, "account", None) or config.get("imgchest_accounts") or []
     if isinstance(accounts, str):

@@ -13,6 +13,7 @@ import hashlib
 import logging
 import os
 import sqlite3
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -21,6 +22,8 @@ from typing import Dict, Iterable, List, Optional, Tuple
 logger = logging.getLogger(__name__)
 
 _FIELDS = ("md5", "width", "height", "taken")
+PROGRESS_MIN = 50  # files: smaller jobs don't log progress
+PROGRESS_EVERY = 5  # seconds between progress lines
 _EXIF_IFD = 0x8769
 _DATETIME_ORIGINAL = 36867
 _DATETIME = 306
@@ -138,11 +141,25 @@ class MediaCache:
         )
         self.conn.commit()
 
-    def _map(self, func, items):
+    def _map(self, func, items, label=None):
+        """``func`` over ``items`` in threads; with ``label``, long runs log their progress."""
         if len(items) < 4:
             return [func(x) for x in items]
+        report = label and len(items) >= PROGRESS_MIN
+        if report:
+            logger.info(f"{label}: {len(items)} files (done once; the results are cached)")
+        results = []
+        start = last = time.monotonic()
         with ThreadPoolExecutor(max_workers=self.workers) as pool:
-            return list(pool.map(func, items))
+            for n, result in enumerate(pool.map(func, items), 1):
+                results.append(result)
+                now = time.monotonic()
+                if report and n < len(items) and now - last >= PROGRESS_EVERY:
+                    logger.info(f"{label}: {n}/{len(items)}")
+                    last = now
+        if report:
+            logger.info(f"{label}: done in {time.monotonic() - start:.1f} s")
+        return results
 
     # --- public API ------------------------------------------------------
     def hashes(self, paths: Iterable[Path]) -> Dict[Path, str]:
@@ -151,7 +168,7 @@ class MediaCache:
         todo = [p for p, e in entries.items() if e["md5"] is None]
         if todo:
             logger.debug(f"hashing {len(todo)} new or changed file(s)")
-            results = self._map(_safe(compute_md5), todo)
+            results = self._map(_safe(compute_md5), todo, label="hashing new or changed files")
             for p, md5 in zip(todo, results, strict=True):
                 entries[p]["md5"] = md5
             self._store({p: entries[p] for p in todo})
@@ -163,7 +180,11 @@ class MediaCache:
         todo = [p for p, e in entries.items() if e["taken"] is None]
         if todo:
             logger.debug(f"reading image info for {len(todo)} file(s)")
-            results = self._map(lambda p: read_image_info(p, entries[p]["mtime"]), todo)
+            results = self._map(
+                lambda p: read_image_info(p, entries[p]["mtime"]),
+                todo,
+                label="reading image sizes and dates",
+            )
             for p, (w, h, taken) in zip(todo, results, strict=True):
                 entries[p].update(width=w, height=h, taken=taken)
             self._store({p: entries[p] for p in todo})

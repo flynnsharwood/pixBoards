@@ -64,22 +64,39 @@ def standardBoards(directories, output_dir, cache) -> List[Board]:
 
 
 def uploadBoards(
-    directories, output_dir, conn, config, cache, use_sidecar=False, use_saved=False, uploader=None
+    directories,
+    output_dir,
+    conn,
+    config,
+    cache,
+    use_sidecar=False,
+    use_saved=False,
+    uploader=None,
+    local_db=None,
 ):
+    """Boards of hosted links. ``conn`` may be None with ``use_saved`` and a ``local_db``."""
     from pixBoards.imgchest import SKIPPED_LOG, Uploader, ensure_cache_table, process_images
 
     # one per run: fails over between accounts, skips/flags full ones, stops on rate limits
     uploader = uploader or Uploader(accounts=config.get("imgchest_accounts") or None, conn=conn)
     table = config["tableName"]
-    ensure_cache_table(conn, table)
+    if conn is not None:
+        ensure_cache_table(conn, table)
+    logger.info("upload: scanning folders ...")
+    folders = list(scan_directories(directories))
+    with_files = [f for _, f in folders if f]
+    logger.info(
+        f"upload: {sum(len(f) for f in with_files)} files in {len(with_files)} folders"
+        + (" (only cached links: --useSaved)" if use_saved else "")
+    )
     boards = []
-    total = linked = failed_folders = 0
-    for name, files in scan_directories(directories):
+    total = linked = failed_folders = done = 0
+    for name, files in folders:
         if not files:
             boards.append(Board(name, output_dir, [], dummy=True))
             continue
         total += len(files)
-        logger.debug(f"Resolving links for {len(files)} files in {name}")
+        done += 1
         try:
             items = process_images(
                 files,
@@ -89,6 +106,8 @@ def uploadBoards(
                 use_sidecar=use_sidecar,
                 use_saved=use_saved,
                 uploader=uploader,
+                local_db=local_db,
+                label=f"[{done}/{len(with_files)}] {name.replace(NEST_SEPARATOR, '/')}",
             )
         except Exception as e:  # DB error: already rolled back; skip this folder
             logger.error(f"Failed to process {name}: {e}")

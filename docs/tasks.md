@@ -5,18 +5,6 @@ below. The detailed plan, including imgUploader and the database design, is in
 [docs/1.0.1-plan.md](1.0.1-plan.md), and what changed is in [docs/1.0.1-report.md](1.0.1-report.md).
 
 ## Open
-- [ ] **File database in the masterDir (planned in 2.2.0, to be implemented).** Keep
-  `<masterDir>/pixboards.sqlite3` with one row per file: MD5 (key), size, width, height, the
-  uploaded link(s) with their host/account and upload time. Config: `local_db: true` by default,
-  `local_db: false` turns it off (and maybe `local_db_file` for another name). Write it after
-  every build; with `--upload`, read links from it before asking PostgreSQL, so `--useSaved`
-  works with no database server. Open points:
-  - don't publish it by accident: `--gitPush` pushes the output folder, so either keep only
-    hashes and links (no local paths), or add it to the output repo's `.gitignore`;
-  - for `--upload` builds the output folder is `<masterDir>_upload`: decide which folder holds it;
-  - keep the columns compatible with `image_cache` (`imgchest.ensure_cache_table`) so links can
-    be imported from and exported to PostgreSQL;
-  - tests: a build writes it, a second build reuses it, `--useSaved` finds links from it.
 - [ ] Recreate the remaining `scripts/publish.conf` profile configs (`configs/example.yml`, `reddit.yml`, `main.yml`) with Linux paths (`configs/pinterest.yml` exists), then run `scripts/publish.sh -u pinterest` once
 - [ ] Click through the lightbox, keyboard shortcuts and the Pinterest-links toggle in a desktop browser (so far checked in code and headless screenshots)
 - [ ] Add pixBoards as a trusted publisher on PyPI (needed by the publish workflow; 1.0.1 was uploaded by hand)
@@ -60,6 +48,7 @@ started; the current hosts stay as they are until then.
       Cloudflare Tunnel. Full control, but you have to keep it running.
 
 ## Done after 1.0.1
+- [x] 2.2.0: file database `<masterDir>/pixboards.sqlite3` (`local_db`, `local_db_file`): files (MD5, size, dimensions, name) and links (as `image_cache`), no local paths; `--upload` falls back to it and copies its links into PostgreSQL; `--upload --useSaved` works without a PostgreSQL server. `--upload` progress logs
 - [x] 2.1.0: optional local thumbnails for big images only (`thumbnails`, `thumb_min_kb`, `thumb_size`; `<output>/thumbnails/<md5>.webp`); `random_board` / `recent_board` in the config
 - [x] 2.0.0 index page: folder tree on the left two fifths (no thumbnails), board cards on the right grouped by level with a three-image cover, counts and location; README index screenshot retaken
 - [x] Index folders count their nested boards' images (they showed `[0]`)
