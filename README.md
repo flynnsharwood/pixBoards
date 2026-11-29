@@ -28,7 +28,9 @@ one board per folder, nested like the folders themselves.
 - **Fast re-runs:**
   - an SQLite cache keyed on path, size and mtime stores each file's MD5, dimensions and EXIF
     date, so only new or changed files are read;
-  - a warm rebuild of about 5,000 images takes about 0.3 s.
+  - a warm rebuild of about 5,000 images takes about 0.3 s;
+  - optional thumbnails: big local images get a small WebP copy for the grid and the index
+    covers (made once, then reused), while the lightbox still opens the original.
 - **Hosting without hosting images:**
   - `--upload` sends new files to [imgchest](https://imgchest.com) and caches their links in
     PostgreSQL by content hash, so a file is never uploaded twice, even after it is renamed or
@@ -53,7 +55,7 @@ one board per folder, nested like the folders themselves.
 pipx install pixboards               # or: pip install pixboards
 pixboards --makeConfig               # writes config.yml (never overwrites)
 # edit masterDir and directories in config.yml, then:
-pixboards --recent 50 --random 100
+pixboards --recent 50 --random 100   # or set recent_board / random_board in config.yml
 ```
 
 Open `index.html` in the output folder. Install `pixboards[upload]` for the PostgreSQL, imgchest
@@ -110,8 +112,9 @@ pixboards [--config FILE] [--dir DIR] [--upload [--useSaved] [--sidecar]]
 | `--useSaved` | With `--upload`: only use links already in the cache |
 | `--sidecar` | With `--upload`: take links from `<image>.<ext>.txt` sidecar files |
 | `--account NAME` | With `--upload`: which imgchest account(s) to use, in order |
-| `--recent N` | Add a "recent" board with the newest N images (`-1` = all) |
-| `--random N` | Add a board of N random images (`-1` = shuffle everything) |
+| `--recent N` | Add a "recent" board with the newest N images (`-1` = all, `0` = off; config: `recent_board`) |
+| `--random N` | Add a board of N random images (`-1` = shuffle everything, `0` = off; config: `random_board`) |
+| `--thumbnails`, `--no-thumbnails` | Make thumbnails of big local images, or don't (config: `thumbnails`) |
 | `--reddit` | With `--recent`: sort by reddit post id |
 | `--useLists` | Also build boards from the `imageLists` URL files |
 | `--gitPush` | Push the output to `remote_url` (token in `GITHUB_PAT`) |

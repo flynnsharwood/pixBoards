@@ -68,6 +68,7 @@ def _item(item):
     ar = item.aspect
     return {
         "src": item.src,
+        "preview": item.preview,
         "name": item.name,
         "copy_text": item.hash or item.src,
         "is_video": item.is_video,
@@ -99,7 +100,7 @@ def render_page(page: Page, config, timestamp: str) -> str:
         page_count=len(page.items),
         board_count=page.board.no_of_imgs,
         pagination=pagination(page, padding),
-        background=random.choice(images).src if images else None,
+        background=random.choice(images).preview if images else None,
         settings=_settings(config),
         version=__version__,
         timestamp=timestamp,
@@ -129,7 +130,7 @@ def _tree(boards, padding):
                 "count": b.total_imgs,
                 "own": b.no_of_imgs,
                 "sub_count": len(b.nested_boards),
-                "covers": [i.src for i in b.cover_images(COVER_IMAGES)],
+                "covers": [i.preview for i in b.cover_images(COVER_IMAGES)],
                 "children": _tree(b.nested_boards, padding),
             }
         )

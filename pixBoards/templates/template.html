@@ -69,7 +69,7 @@
             </video>
 {% else %}
             <a class="media" href="{{ item.src }}" data-copy="{{ item.copy_text }}">
-                <img src="{{ item.src }}" alt="{{ item.name }}" title="{{ item.name }}"{% if settings.lazy %} loading="lazy"{% endif %} decoding="async">
+                <img src="{{ item.preview }}" alt="{{ item.name }}" title="{{ item.name }}"{% if settings.lazy %} loading="lazy"{% endif %} decoding="async">
             </a>
 {% endif %}
 {% if item.source %}

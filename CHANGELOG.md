@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.0
+- Optional thumbnails (`thumbnails: true` in the config, or `--thumbnails`): big local images
+  get a small WebP copy for the board grid and the index covers, while the lightbox, "open" and
+  copy link keep the original. Only files over `thumb_min_kb` (default 1 MB) that are bigger
+  than the thumbnail (`thumb_size`, the shorter side, default 600 px) are thumbnailed; smaller
+  files are used as they are. Thumbnails go to `thumbnails/` in the output folder (the masterDir
+  for local builds), are named by content hash and are reused on later runs.
+- The random and recent boards can be turned on in the config (`random_board`,
+  `recent_board`); `--random` / `--recent` still override them, and `0` turns them off.
+
 ## 2.0.0
 - Several imgchest accounts, one key each (`IMG_CHEST_API_KEY_<NAME>`). A refused key fails over
   to the next account. `--account` or `imgchest_accounts` picks which to use. Links record

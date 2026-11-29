@@ -50,6 +50,23 @@ def test_cli_overrides_and_old_key_names(write_config):
     assert (cfg["row_height"], cfg["col_count"], cfg["page_size"]) == (180, 7, 10)
 
 
+def test_extra_boards_and_thumbnails_from_config_or_cli(write_config):
+    p = write_config("masterDir: /o/m\n")
+    cfg = config_for(p)
+    assert (cfg["random_board"], cfg["recent_board"], cfg["thumbnails"]) == (0, 0, False)
+    assert (cfg["thumb_min_kb"], cfg["thumb_size"]) == (1024, 600)
+
+    p = write_config(
+        "masterDir: /o/m\nrandom_board: 50\nrecent_board: -1\nthumbnails: true\n"
+        "thumb_min_kb: 300\nthumb_size: 400\n"
+    )
+    cfg = config_for(p)
+    assert (cfg["random_board"], cfg["recent_board"], cfg["thumbnails"]) == (50, -1, True)
+    assert (cfg["thumb_min_kb"], cfg["thumb_size"]) == (300, 400)
+    cfg = config_for(p, "--random", "0", "--recent", "5", "--no-thumbnails")
+    assert (cfg["random_board"], cfg["recent_board"], cfg["thumbnails"]) == (0, 5, False)
+
+
 @pytest.mark.parametrize(
     "text, message",
     [

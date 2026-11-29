@@ -7,14 +7,21 @@ def build_parser():
         "--random",
         type=int,
         help="add a 'randomised_set' board with N random images from all boards; "
-        "-1 (or more than the total) shuffles everything",
+        "-1 (or more than the total) shuffles everything; 0 turns off random_board "
+        "from the config",
     )
     parser.add_argument(
         "--recent",
         "--desc",
         type=int,
         help="add a 'recent imgs' board, newest first (EXIF date, else file time), "
-        "keeping the newest N; -1 keeps all",
+        "keeping the newest N; -1 keeps all; 0 turns off recent_board from the config",
+    )
+    parser.add_argument(
+        "--thumbnails",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="make thumbnails of big local images (overrides 'thumbnails' in the config)",
     )
     parser.add_argument("--dir", type=str, help="Directory to use for the images")
     parser.add_argument("--useLists", action="store_true", help="Use list files from config")

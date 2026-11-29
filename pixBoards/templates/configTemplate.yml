@@ -25,6 +25,16 @@ padding: 3                # digits in page file names; don't change unless you k
 lazy_loading: True
 source_links: False       # start with "open on Pinterest" links shown (toggle on the page)
 
+# extra boards (--random / --recent override these; 0: off, -1: all images)
+random_board: 0           # a 'randomised_set' board with this many random images
+recent_board: 0           # a 'recent imgs' board with the newest images (EXIF date, else file time)
+
+# thumbnails: small WebP copies of big local images for the grid and the index; the lightbox
+# still opens the original. Stored in <output folder>/thumbnails (the masterDir for local builds).
+thumbnails: False         # --thumbnails / --no-thumbnails override this
+thumb_min_kb: 1024        # only files bigger than this get a thumbnail
+thumb_size: 600           # thumbnail's shorter side in px
+
 # other
 json_dump: False          # write dump.json (board -> files and links) into the output folder
 # cache_file: ~/.cache/pixboards/media.sqlite3   # hashes, image sizes, timestamps

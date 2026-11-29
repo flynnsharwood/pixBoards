@@ -27,7 +27,7 @@ started; the current hosts stay as they are until then.
       R2, B2, Wasabi and MinIO.
 - [ ] **Hosts tried in order (3.0.0).** Upload to the bucket first and use imgchest and catbox
       only as fallbacks. The `account` column already records where each link lives.
-- [ ] **Thumbnails (3.0.0).** With your own bucket, upload a small thumbnail next to each image and
+- [ ] **Thumbnails (3.0.0).** (2.1.0 makes local thumbnails of big files; this item is about hosted ones.) With your own bucket, upload a small thumbnail next to each image and
       have board pages load those.
 - [ ] **Moving links between hosts (4.0.0).** Links are looked up by MD5, so a tool could copy
       files from one host to another and rewrite `image_cache` while boards keep working.
@@ -48,6 +48,7 @@ started; the current hosts stay as they are until then.
       Cloudflare Tunnel. Full control, but you have to keep it running.
 
 ## Done after 1.0.1
+- [x] 2.1.0: optional local thumbnails for big images only (`thumbnails`, `thumb_min_kb`, `thumb_size`; `<output>/thumbnails/<md5>.webp`); `random_board` / `recent_board` in the config
 - [x] 2.0.0 index page: folder tree on the left two fifths (no thumbnails), board cards on the right grouped by level with a three-image cover, counts and location; README index screenshot retaken
 - [x] Index folders count their nested boards' images (they showed `[0]`)
 - [x] Several imgchest accounts, one API key each, with failover (401/403 move on to the next account); `--account`, `imgchest_accounts`; links record their account

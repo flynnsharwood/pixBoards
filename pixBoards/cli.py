@@ -19,6 +19,7 @@ from pixBoards.db import DatabaseUnavailable, create_boards_table, create_conn, 
 from pixBoards.log_utils import setup_logging
 from pixBoards.mediacache import MediaCache
 from pixBoards.nest_boards import assign_nested_boards
+from pixBoards.thumbnails import add_thumbnails
 
 logger = logging.getLogger(__name__)
 
@@ -64,10 +65,12 @@ def build_boards(args, config, conn, cache):
             boards.extend(standardBoards(directories, output_dir, cache))
 
     source_boards = list(boards)
-    if args.random:
-        boards.append(randomBoard(source_boards, args.random, output_dir))
-    if args.recent:
-        boards.append(descBoard(source_boards, args.recent, output_dir, reddit=args.reddit))
+    if config["random_board"]:
+        boards.append(randomBoard(source_boards, config["random_board"], output_dir))
+    if config["recent_board"]:
+        boards.append(
+            descBoard(source_boards, config["recent_board"], output_dir, reddit=args.reddit)
+        )
 
     for b in boards:
         b.paginate(config["page_size"], config["padding"], paginate=config["paginate"] is True)
@@ -99,6 +102,8 @@ def main(argv=None):
 
         with MediaCache(config.get("cache_file")) as cache:
             boards = build_boards(args, config, conn, cache)
+            if config["thumbnails"]:
+                add_thumbnails(boards, config, cache)
 
         root_boards = assign_nested_boards(boards)
         logger.info(f"Total boards to generate HTML for: {len(boards)}")

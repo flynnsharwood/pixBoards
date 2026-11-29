@@ -39,7 +39,8 @@ class MediaItem:
     ``src`` is what the page links to: a ``file://`` URI for local boards, or
     an http(s) link for uploaded and image-list boards. ``path`` is the local
     file when there is one (upload boards keep it, so local metadata such as
-    timestamps and sizes still works for them).
+    timestamps and sizes still works for them). ``thumb`` is a smaller copy for
+    grids and covers (see pixBoards.thumbnails); ``preview`` falls back to ``src``.
     """
 
     src: str
@@ -48,6 +49,12 @@ class MediaItem:
     width: Optional[int] = None
     height: Optional[int] = None
     timestamp: Optional[float] = None
+    thumb: Optional[str] = None
+
+    @property
+    def preview(self) -> str:
+        """What grids and covers show: the thumbnail when there is one."""
+        return self.thumb or self.src
 
     @property
     def name(self) -> str:

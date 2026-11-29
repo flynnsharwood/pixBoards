@@ -59,6 +59,14 @@ def _first(config, *keys, default=None):
     return default
 
 
+def _override(args, name, value, default):
+    """The command line value if given (even 0 or False), else the config value, else default."""
+    cli = getattr(args, name, None)
+    if cli is not None:
+        return cli
+    return default if value is None else value
+
+
 DB_DEFAULTS = {
     "host": "localhost",
     "server_port": 5432,
@@ -87,6 +95,13 @@ def build_config(args):
     config.setdefault("paginate", True)
     config.setdefault("json_dump", False)
     config["source_links"] = bool(config.get("source_links", False))
+    # extra boards: --random / --recent override the config (0 = off, -1 = all images)
+    config["random_board"] = _override(args, "random", config.get("random_board"), 0)
+    config["recent_board"] = _override(args, "recent", config.get("recent_board"), 0)
+    # thumbnails for big local images (--thumbnails / --no-thumbnails override the config)
+    config["thumbnails"] = bool(_override(args, "thumbnails", config.get("thumbnails"), False))
+    config["thumb_min_kb"] = int(config.get("thumb_min_kb") or 1024)
+    config["thumb_size"] = int(config.get("thumb_size") or 600)
     # imgchest accounts to upload with, in order (--account overrides the config)
     accounts = getattr(args, "account", None) or config.get("imgchest_accounts") or []
     if isinstance(accounts, str):
