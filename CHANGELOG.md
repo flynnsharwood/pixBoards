@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.1
+- Justified layout: photos stored sideways with an EXIF rotation (most phone photos) got
+  landscape boxes for portrait pictures, leaving wide empty boxes (thumbnailed or not). Image
+  sizes now apply the EXIF rotation, like browsers and thumbnails do. The media cache re-reads
+  the sizes of all files once (hashes are kept).
+
 ## 2.3.0
 - Color palettes: `palette` in the config (or `--palette`) picks one of `pixboards` (the
   original grey, magenta and purple, the default), `dracula`, `synthwave`, `catppuccin`, `nord`,

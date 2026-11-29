@@ -27,6 +27,10 @@ PROGRESS_EVERY = 5  # seconds between progress lines
 _EXIF_IFD = 0x8769
 _DATETIME_ORIGINAL = 36867
 _DATETIME = 306
+_ORIENTATION = 274
+_SWAPPED = {5, 6, 7, 8}  # EXIF orientations that turn the image a quarter turn
+# PRAGMA user_version of the cache. 1: sizes are as displayed (EXIF rotation applied).
+CACHE_VERSION = 1
 
 
 def default_cache_path() -> Path:
@@ -43,15 +47,18 @@ def compute_md5(path: Path, chunk_size: int = 1 << 20) -> str:
 
 
 def read_image_info(path: Path, mtime: float) -> Tuple[Optional[int], Optional[int], float]:
-    """(width, height, timestamp). Timestamp is EXIF DateTimeOriginal when
-    present, otherwise the file's modification time. Only the file header is
-    read. Files Pillow can't open (videos, HEIC without a plugin) get no size."""
+    """(width, height, timestamp). The size is as displayed: browsers and thumbnails apply the
+    EXIF rotation, so sideways-stored photos get width and height swapped. Timestamp is EXIF
+    DateTimeOriginal when present, otherwise the file's modification time. Only the file
+    header is read. Files Pillow can't open (videos, HEIC without a plugin) get no size."""
     try:
         from PIL import Image
 
         with Image.open(path) as img:
             width, height = img.size
             exif = img.getexif()
+            if exif.get(_ORIENTATION) in _SWAPPED:
+                width, height = height, width
             raw = exif.get_ifd(_EXIF_IFD).get(_DATETIME_ORIGINAL) or exif.get(_DATETIME)
     except Exception:  # not an image Pillow understands: fall back to mtime
         return None, None, mtime
@@ -84,6 +91,11 @@ class MediaCache:
                    taken REAL
                )"""
         )
+        if self.conn.execute("PRAGMA user_version").fetchone()[0] < CACHE_VERSION:
+            # sizes cached before 2.3.1 ignored the EXIF rotation: read them again (hashes stay)
+            self.conn.execute("UPDATE media SET width = NULL, height = NULL, taken = NULL")
+            self.conn.execute(f"PRAGMA user_version = {CACHE_VERSION}")
+            self.conn.commit()
 
     def __enter__(self):
         return self
