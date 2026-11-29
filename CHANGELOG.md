@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0
+- Planned, not implemented yet (no change in behaviour from 2.1.0): a database of file hashes
+  and links kept in the masterDir, on by default and switchable in the config. See "Planned"
+  in the README and `docs/tasks.md`.
+
 ## 2.1.0
 - Optional thumbnails (`thumbnails: true` in the config, or `--thumbnails`): big local images
   get a small WebP copy for the board grid and the index covers, while the lightbox, "open" and

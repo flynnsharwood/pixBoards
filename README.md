@@ -177,6 +177,15 @@ For a first upload of thousands of files, use the companion bulk uploader,
 - It fills the same `image_cache` table, so `pixboards --upload --useSaved` can use its links
   straight away.
 
+## Planned
+
+- **A file database in the output folder** (next minor release; not implemented yet). Each
+  build will keep a small SQLite file in the masterDir with every file's MD5, size, dimensions
+  and uploaded link(s). The site folder then carries its own hash → link map: `--useSaved`
+  rebuilds work without PostgreSQL, and the folder can move to another machine. It will be on
+  by default (`local_db: true`, about a few hundred bytes per image) and can be turned off in
+  the config.
+
 ## Development
 
 ```sh

@@ -5,6 +5,18 @@ below. The detailed plan, including imgUploader and the database design, is in
 [docs/1.0.1-plan.md](1.0.1-plan.md), and what changed is in [docs/1.0.1-report.md](1.0.1-report.md).
 
 ## Open
+- [ ] **File database in the masterDir (planned in 2.2.0, to be implemented).** Keep
+  `<masterDir>/pixboards.sqlite3` with one row per file: MD5 (key), size, width, height, the
+  uploaded link(s) with their host/account and upload time. Config: `local_db: true` by default,
+  `local_db: false` turns it off (and maybe `local_db_file` for another name). Write it after
+  every build; with `--upload`, read links from it before asking PostgreSQL, so `--useSaved`
+  works with no database server. Open points:
+  - don't publish it by accident: `--gitPush` pushes the output folder, so either keep only
+    hashes and links (no local paths), or add it to the output repo's `.gitignore`;
+  - for `--upload` builds the output folder is `<masterDir>_upload`: decide which folder holds it;
+  - keep the columns compatible with `image_cache` (`imgchest.ensure_cache_table`) so links can
+    be imported from and exported to PostgreSQL;
+  - tests: a build writes it, a second build reuses it, `--useSaved` finds links from it.
 - [ ] Recreate the remaining `scripts/publish.conf` profile configs (`configs/example.yml`, `reddit.yml`, `main.yml`) with Linux paths (`configs/pinterest.yml` exists), then run `scripts/publish.sh -u pinterest` once
 - [ ] Click through the lightbox, keyboard shortcuts and the Pinterest-links toggle in a desktop browser (so far checked in code and headless screenshots)
 - [ ] Add pixBoards as a trusted publisher on PyPI (needed by the publish workflow; 1.0.1 was uploaded by hand)
