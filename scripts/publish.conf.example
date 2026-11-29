@@ -23,7 +23,7 @@ PROFILES=(example main)
 profile_example() {
     CONFIG=configs/example.yml
     BUILD_ARGS=(--random -1 --desc -1 --useLists)
-    UPLOAD_ARGS=(--useSaved --sidecar)
+    UPLOAD_ARGS=(--useSaved)
     REMOTE=git@github.com:your-user/exampleBoard.git
     GIT_NAME="Your Name"
     GIT_EMAIL="you@example.com"
@@ -33,7 +33,7 @@ profile_example() {
 profile_main() {
     CONFIG=""
     BUILD_ARGS=(--random -1 --desc -1)
-    UPLOAD_ARGS=(--useSaved --sidecar)
+    UPLOAD_ARGS=(--useSaved)
     REMOTE=git@github.com:your-user/boards.git
     FORCE_PUSH=1
 }

@@ -22,6 +22,15 @@ PALETTES = (
     "tokyo-night",
     "solarized-light",
     "mono",
+    # 2.4.0
+    "solarized-dark",
+    "rose-pine",
+    "everforest",
+    "kanagawa",
+    "monokai",
+    "one-dark",
+    "github-light",
+    "paper",
 )
 
 

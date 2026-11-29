@@ -41,3 +41,13 @@ def test_exit_codes(tmp_path, monkeypatch):
     assert main(["--makeConfig"]) == 0
     assert main(["--makeConfig"]) == 1  # already exists
     assert (tmp_path / "config.yml").exists()
+
+
+def test_sidecar_is_deprecated(tmp_path, monkeypatch, caplog):
+    import logging
+
+    (tmp_path / "config.yml").write_text(f"masterDir: {tmp_path / 'out'}\ndirectories: []\n")
+    monkeypatch.chdir(tmp_path)
+    with caplog.at_level(logging.WARNING, logger="pixBoards"):
+        assert main(["--sidecar"]) == 0  # still accepted
+    assert "--sidecar is deprecated" in caplog.text

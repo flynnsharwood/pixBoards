@@ -5,6 +5,21 @@ below. The detailed plan, including imgUploader and the database design, is in
 [docs/1.0.1-plan.md](1.0.1-plan.md), and what changed is in [docs/1.0.1-report.md](1.0.1-report.md).
 
 ## Open
+- [ ] **Fix or remove `--sidecar` (deprecated in 2.4.0).** `--upload --sidecar` takes a link from
+      `<image>.<ext>.txt` (first line, http(s)) before any cached link. Problems to fix first:
+      - a sidecar link wins on the page, but `save_link` keeps PostgreSQL's existing link
+        (`keep_existing_link=True`), so the page and the database disagree, and the next run
+        without `--sidecar` silently switches to the other link;
+      - sidecar links get no `account` (the host they live on is unknown) and aren't checked to
+        be images or reachable;
+      - one PostgreSQL commit per sidecar file, even when the link is already stored;
+      - the format isn't written by any current tool (gallery-dl writes `.json` metadata), and it
+        has never been tested against a real PostgreSQL (`docs/1.0.1-report.md`).
+
+      Options: read the link from gallery-dl's `.json` metadata instead, store sidecar links as
+      mirrors (see "Mirror links in pixBoards" below) rather than in `image_cache`, or drop the
+      flag. Until then it prints a deprecation warning. `scripts/publish.conf` (personal) still
+      passes it in several profiles.
 - [ ] Recreate the remaining `scripts/publish.conf` profile configs (`configs/example.yml`, `reddit.yml`, `main.yml`) with Linux paths (`configs/pinterest.yml` exists), then run `scripts/publish.sh -u pinterest` once
 - [ ] Click through the lightbox, keyboard shortcuts and the Pinterest-links toggle in a desktop browser (so far checked in code and headless screenshots)
 - [ ] Add pixBoards as a trusted publisher on PyPI (needed by the publish workflow; 1.0.1 was uploaded by hand)
@@ -48,6 +63,9 @@ started; the current hosts stay as they are until then.
       Cloudflare Tunnel. Full control, but you have to keep it running.
 
 ## Done after 1.0.1
+- [x] 2.4.0: eight more color palettes (solarized-dark, rose-pine, everforest, kanagawa, monokai, one-dark, github-light, paper); `--sidecar` deprecated; contributor docs (`docs/contributing.md`, `docs/testing.md`)
+- [x] 2.3.1: image sizes apply the EXIF rotation (justified boxes of sideways-stored photos were too wide)
+- [x] 2.3.0: color palettes (`palette`, `--palette`); every CSS color is a variable
 - [x] 2.2.0: file database `<masterDir>/pixboards.sqlite3` (`local_db`, `local_db_file`): files (MD5, size, dimensions, name) and links (as `image_cache`), no local paths; `--upload` falls back to it and copies its links into PostgreSQL; `--upload --useSaved` works without a PostgreSQL server. `--upload` progress logs
 - [x] 2.1.0: optional local thumbnails for big images only (`thumbnails`, `thumb_min_kb`, `thumb_size`; `<output>/thumbnails/<md5>.webp`); `random_board` / `recent_board` in the config
 - [x] 2.0.0 index page: folder tree on the left two fifths (no thumbnails), board cards on the right grouped by level with a three-image cover, counts and location; README index screenshot retaken

@@ -39,7 +39,8 @@ def build_parser():
         "--sidecar",
         action="store_true",
         default=False,
-        help="use links from sidecar files",
+        help="deprecated: with --upload, use links from <image>.<ext>.txt sidecar files "
+        "(still works; see docs/tasks.md)",
     )
     parser.add_argument(
         "--includeLocal",

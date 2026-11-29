@@ -92,6 +92,12 @@ def main(argv=None):
         logger.error(e)
         return 1
 
+    if args.sidecar:
+        logger.warning(
+            "--sidecar is deprecated: it still works for now, but sidecar links override the "
+            "database without updating it and will be reworked or removed (see docs/tasks.md)"
+        )
+
     start_time = time.time()
     logger.info(f"Today is {date.today()}, Starting ...")
 

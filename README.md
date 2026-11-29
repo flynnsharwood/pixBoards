@@ -44,7 +44,7 @@ one board per folder, nested like the folders themselves.
     file's hash and uploaded link, so `--upload --useSaved` rebuilds work without PostgreSQL.
 - **Viewer features:**
   - color palettes, chosen in the config: the original grey and magenta, Dracula, Synthwave,
-    Catppuccin, Nord, Gruvbox, Tokyo Night, Solarized Light or plain greys
+    Catppuccin, Nord, Gruvbox, Tokyo Night, Solarized Light, plain greys and more;
   - lightbox;
   - keyboard navigation (←/→ to change page, R for a random page, J to switch layout);
   - sticky toolbar with layout and size controls, remembered per browser;
@@ -54,8 +54,7 @@ one board per folder, nested like the folders themselves.
 - **More ways to build boards:**
   - boards from text files of image URLs;
   - "recent" boards sorted by EXIF date (or by reddit post id);
-  - random-sample boards;
-  - links read from sidecar files.
+  - random-sample boards.
 
 ## Quick start
 
@@ -100,7 +99,7 @@ flowchart LR
 - **Token never exposed.** The GitHub token for `--gitPush` is passed through a git credential
   helper, never in a URL or a log line.
 - **Tests and CI.**
-  - 69 pytest tests cover config handling, the cache, board building, uploads (with a fake host),
+  - 70 pytest tests cover config handling, the cache, board building, uploads (with a fake host),
     rendering and the CLI end to end.
   - ruff lint and format checks.
   - GitHub Actions runs everything on Python 3.10 and 3.13, and checks that the package builds.
@@ -118,12 +117,12 @@ pixboards [--config FILE] [--dir DIR] [--upload [--useSaved] [--sidecar]]
 | `--dir DIR` | Build from one folder instead of the configured `directories` |
 | `--upload` | Use imgchest links, uploading files that aren't cached yet |
 | `--useSaved` | With `--upload`: only use links already in the cache |
-| `--sidecar` | With `--upload`: take links from `<image>.<ext>.txt` sidecar files |
+| `--sidecar` | Deprecated. With `--upload`: take links from `<image>.<ext>.txt` sidecar files |
 | `--account NAME` | With `--upload`: which imgchest account(s) to use, in order |
 | `--recent N` | Add a "recent" board with the newest N images (`-1` = all, `0` = off; config: `recent_board`) |
 | `--random N` | Add a board of N random images (`-1` = shuffle everything, `0` = off; config: `random_board`) |
 | `--thumbnails`, `--no-thumbnails` | Make thumbnails of big local images, or don't (config: `thumbnails`) |
-| `--palette NAME` | Color palette: `pixboards` (default), `dracula`, `synthwave`, `catppuccin`, `nord`, `gruvbox`, `tokyo-night`, `solarized-light`, `mono` (config: `palette`) |
+| `--palette NAME` | Color palette: `pixboards` (default), `dracula`, `synthwave`, `catppuccin`, `nord`, `gruvbox`, `tokyo-night`, `solarized-light`, `mono` and [more](docs/guide.md#11-color-palettes) (config: `palette`) |
 | `--reddit` | With `--recent`: sort by reddit post id |
 | `--useLists` | Also build boards from the `imageLists` URL files |
 | `--gitPush` | Push the output to `remote_url` (token in `GITHUB_PAT`) |
@@ -188,6 +187,9 @@ For a first upload of thousands of files, use the companion bulk uploader,
 
 ## Development
 
+Start with [docs/contributing.md](docs/contributing.md) (how the modules work, recipes for
+common changes) and [docs/testing.md](docs/testing.md).
+
 ```sh
 git clone https://github.com/flynnsharwood/pixBoards.git && cd pixBoards
 pip install -e ".[upload,test]" ruff
@@ -204,6 +206,8 @@ ruff check pixBoards tests scripts && ruff format --check pixBoards tests script
 ## Project docs
 
 - [docs/guide.md](docs/guide.md): the full user guide, from installing to publishing
+- [docs/contributing.md](docs/contributing.md): how each module works and how to make changes
+- [docs/testing.md](docs/testing.md): the test suite
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release
 - [docs/tasks.md](docs/tasks.md): open and finished tasks
 - [docs/1.0.1-report.md](docs/1.0.1-report.md): the 1.0.1 code review and what it fixed

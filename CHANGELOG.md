@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.4.0
+- Eight more color palettes: `solarized-dark`, `rose-pine`, `everforest`, `kanagawa`,
+  `monokai`, `one-dark`, and two light ones, `github-light` and `paper` (sepia).
+- `--sidecar` is deprecated. It still works, but prints a warning: a sidecar link overrides the
+  cached link on the page without updating the database. It will be reworked or removed
+  (see `docs/tasks.md`).
+- New contributor docs: `docs/contributing.md` (how each module works and how to make common
+  changes) and `docs/testing.md` (the test suite).
+
 ## 2.3.1
 - Justified layout: photos stored sideways with an EXIF rotation (most phone photos) got
   landscape boxes for portrait pictures, leaving wide empty boxes (thumbnailed or not). Image

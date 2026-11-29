@@ -97,6 +97,78 @@
     --control-border: #4a4a4a; --control-current: #e6e6e6; --control-current-fg: #181818;
     --focus: #9e9e9e;
 }
+/* solarized-dark: Solarized, dark */
+:root[data-palette="solarized-dark"] {
+    --bg: #002b36; --fg: #93a1a1; --accent: #2aa198; --heading: #b58900; --strong: #eee8d5;
+    --panel: rgba(7, 54, 66, 0.92); --overlay: rgba(0, 43, 54, 0.9); --line: #0d4654;
+    --surface: rgba(147, 161, 161, 0.06); --item-border: #00212b;
+    --control-bg: #073642; --control-fg: #eee8d5; --control-hover: #0d4b5a;
+    --control-border: #586e75; --control-current: #2aa198; --control-current-fg: #002b36;
+    --focus: #268bd2;
+}
+/* rose-pine: Rosé Pine (rosepinetheme.com): muted rose and iris */
+:root[data-palette="rose-pine"] {
+    --bg: #191724; --fg: #908caa; --accent: #ebbcba; --heading: #c4a7e7; --strong: #e0def4;
+    --panel: rgba(31, 29, 46, 0.92); --overlay: rgba(25, 23, 36, 0.9); --line: #403d52;
+    --surface: rgba(224, 222, 244, 0.05); --item-border: #12101b;
+    --control-bg: #26233a; --control-fg: #e0def4; --control-hover: #403d52;
+    --control-border: #524f67; --control-current: #ebbcba; --control-current-fg: #191724;
+    --focus: #9ccfd8;
+}
+/* everforest: Everforest (dark, medium): soft greens on grey-green */
+:root[data-palette="everforest"] {
+    --bg: #2d353b; --fg: #d3c6aa; --accent: #a7c080; --heading: #dbbc7f; --strong: #e6dfc8;
+    --panel: rgba(52, 63, 68, 0.92); --overlay: rgba(45, 53, 59, 0.9); --line: #475258;
+    --surface: rgba(211, 198, 170, 0.05); --item-border: #232a2e;
+    --control-bg: #3d484d; --control-fg: #d3c6aa; --control-hover: #475258;
+    --control-border: #859289; --control-current: #a7c080; --control-current-fg: #2d353b;
+    --focus: #83c092;
+}
+/* kanagawa: Kanagawa (wave), after Hokusai's Great Wave */
+:root[data-palette="kanagawa"] {
+    --bg: #1f1f28; --fg: #dcd7ba; --accent: #e6c384; --heading: #957fb8; --strong: #f2ecbc;
+    --panel: rgba(42, 42, 55, 0.92); --overlay: rgba(31, 31, 40, 0.9); --line: #363646;
+    --surface: rgba(220, 215, 186, 0.05); --item-border: #16161d;
+    --control-bg: #2a2a37; --control-fg: #dcd7ba; --control-hover: #363646;
+    --control-border: #54546d; --control-current: #7e9cd8; --control-current-fg: #1f1f28;
+    --focus: #7e9cd8;
+}
+/* monokai: Monokai: hot pink and lime on olive-black */
+:root[data-palette="monokai"] {
+    --bg: #272822; --fg: #f8f8f2; --accent: #f92672; --heading: #a6e22e; --strong: #ffffff;
+    --panel: rgba(30, 31, 28, 0.92); --overlay: rgba(39, 40, 34, 0.9); --line: #49483e;
+    --surface: rgba(248, 248, 242, 0.05); --item-border: #1e1f1c;
+    --control-bg: #3e3d32; --control-fg: #f8f8f2; --control-hover: #49483e;
+    --control-border: #75715e; --control-current: #a6e22e; --control-current-fg: #272822;
+    --focus: #66d9ef;
+}
+/* one-dark: One Dark (Atom): blue and purple on slate */
+:root[data-palette="one-dark"] {
+    --bg: #282c34; --fg: #abb2bf; --accent: #61afef; --heading: #c678dd; --strong: #dcdfe4;
+    --panel: rgba(33, 37, 43, 0.92); --overlay: rgba(40, 44, 52, 0.9); --line: #3e4451;
+    --surface: rgba(171, 178, 191, 0.05); --item-border: #1e2127;
+    --control-bg: #3e4451; --control-fg: #dcdfe4; --control-hover: #4b5263;
+    --control-border: #5c6370; --control-current: #61afef; --control-current-fg: #282c34;
+    --focus: #56b6c2;
+}
+/* github-light: GitHub light: white with GitHub blue */
+:root[data-palette="github-light"] {
+    --bg: #ffffff; --fg: #424a53; --accent: #0969da; --heading: #1f2328; --strong: #1f2328;
+    --panel: rgba(246, 248, 250, 0.94); --overlay: rgba(255, 255, 255, 0.9); --line: #d1d9e0;
+    --surface: rgba(31, 35, 40, 0.05); --item-border: #d1d9e0;
+    --control-bg: #f6f8fa; --control-fg: #1f2328; --control-hover: #eaeef2;
+    --control-border: #d1d9e0; --control-current: #0969da; --control-current-fg: #ffffff;
+    --focus: #0969da;
+}
+/* paper: paper: sepia, like an old book */
+:root[data-palette="paper"] {
+    --bg: #f4ecd8; --fg: #5b4636; --accent: #b5542b; --heading: #7a4b2a; --strong: #3b2f25;
+    --panel: rgba(234, 223, 196, 0.92); --overlay: rgba(244, 236, 216, 0.9); --line: #d6c7a1;
+    --surface: rgba(91, 70, 54, 0.06); --item-border: #e6d9b8;
+    --control-bg: #e9dcbf; --control-fg: #3b2f25; --control-hover: #dccca5;
+    --control-border: #b9a57c; --control-current: #b5542b; --control-current-fg: #f4ecd8;
+    --focus: #b5542b;
+}
 
 * { box-sizing: border-box; }
 

@@ -19,9 +19,10 @@ row_height: 240           # justified row height in px
 margin: 20
 
 # look
-palette: pixboards        # color palette: pixboards (the original grey/magenta), dracula,
-                          # synthwave, catppuccin, nord, gruvbox, tokyo-night, solarized-light,
-                          # mono. --palette overrides it.
+palette: pixboards        # color palette (--palette overrides it): pixboards (the original
+                          # grey/magenta), dracula, synthwave, catppuccin, nord, gruvbox,
+                          # tokyo-night, solarized-dark, rose-pine, everforest, kanagawa,
+                          # monokai, one-dark, mono; light: solarized-light, github-light, paper
 
 # pages
 paginate: True

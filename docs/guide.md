@@ -340,6 +340,7 @@ Every key, with its default when the key is missing:
 | `password` | — | PostgreSQL password. Leave it out to use `PGPASSWORD` or `~/.pgpass` instead of writing it in the config. |
 | `dbname` | `boards` | PostgreSQL database. |
 | `tableName` | `image_cache` | Table of uploaded links. |
+| `sslmode` | — | PostgreSQL SSL mode (for example `require` for a hosted database). |
 
 ## 8. Command-line options
 
@@ -368,7 +369,7 @@ Options given on the command line win over the config for that one run.
 | `--includeLocal` | With lists: also build the folder boards. |
 | `--upload` | Make an online site: use hosted links, uploading new files. |
 | `--useSaved` | With `--upload`: only use links that already exist, upload nothing. |
-| `--sidecar` | With `--upload`: take links from sidecar text files. |
+| `--sidecar` | **Deprecated.** With `--upload`: take links from sidecar text files. |
 | `--account NAME` | With `--upload`: imgchest account(s) to use, in order. Repeat it or separate names with commas. |
 | `--saveBoards` | Record the boards in PostgreSQL. |
 | `--gitPush` | Push the output folder to `remote_url` after building. |
@@ -415,7 +416,11 @@ directly with `--imageLists a.txt b.txt`. Each file becomes a board named after 
 board `a`). By default only the lists are built; add `--includeLocal` to build your folders too.
 (`scripts/picsum_generator.py` writes a list of random test pictures.)
 
-### Sidecar links
+### Sidecar links (deprecated)
+
+> `--sidecar` is deprecated since 2.4.0 and prints a warning. It still works, but a sidecar
+> link replaces the stored link on the page without updating the database, so pages built with
+> and without it can disagree. It will be reworked or removed; avoid it in new setups.
 
 With `--upload --sidecar`, a text file next to a picture, named after it with `.txt` added
 (`beach.jpg.txt`), whose first line is an `http(s)` link, gives that picture's link without
@@ -459,8 +464,19 @@ palette: nord
 | `nord` | cool arctic blues ([Nord](https://www.nordtheme.com)) |
 | `gruvbox` | warm retro orange and yellow on brown-black |
 | `tokyo-night` | navy with blue and violet |
-| `solarized-light` | the light one: cream background ([Solarized](https://ethanschoonover.com/solarized/)) |
+| `solarized-dark` | deep teal with cyan and yellow ([Solarized](https://ethanschoonover.com/solarized/)) |
+| `rose-pine` | muted rose and iris on dark purple ([Rosé Pine](https://rosepinetheme.com)) |
+| `everforest` | soft greens and sand on grey-green ([Everforest](https://github.com/sainnhe/everforest)) |
+| `kanagawa` | ink blue with old-paper text and gold, after Hokusai's *Great Wave* ([Kanagawa](https://github.com/rebelot/kanagawa.nvim)) |
+| `monokai` | hot pink and lime on olive-black (Monokai) |
+| `one-dark` | slate with blue and purple (Atom's One Dark) |
 | `mono` | plain greys, so nothing competes with the pictures |
+| **light** | |
+| `solarized-light` | cream background, magenta and blue ([Solarized](https://ethanschoonover.com/solarized/)) |
+| `github-light` | white with GitHub blue |
+| `paper` | sepia, like an old book |
+
+![The index page in the palettes added in 2.4.0](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/palettes-more.jpg)
 
 The palette is chosen when the site is built; visitors can't switch it. The lightbox and the
 labels drawn over pictures stay dark in every palette.
@@ -539,7 +555,7 @@ pixboards --upload
 
 For every file, pixBoards looks for a link in this order:
 
-1. a sidecar file (only with `--sidecar`, [section 9](#9-extra-kinds-of-boards));
+1. a sidecar file (only with the deprecated `--sidecar`, [section 9](#9-extra-kinds-of-boards));
 2. PostgreSQL's `image_cache`, by hash;
 3. the masterDir's file database, by hash;
 4. otherwise it uploads the file to imgchest (unless `--useSaved`) and saves the new link to
