@@ -29,6 +29,8 @@ one board per folder, nested like the folders themselves.
   - an SQLite cache keyed on path, size and mtime stores each file's MD5, dimensions and EXIF
     date, so only new or changed files are read;
   - a warm rebuild of about 5,000 images takes about 0.3 s;
+  - color palettes, chosen in the config: the original grey and magenta, Dracula, Synthwave,
+    Catppuccin, Nord, Gruvbox, Tokyo Night, Solarized Light or plain greys
   - optional thumbnails: big local images get a small WebP copy for the grid and the index
     covers (made once, then reused), while the lightbox still opens the original.
 - **Hosting without hosting images:**
@@ -117,6 +119,7 @@ pixboards [--config FILE] [--dir DIR] [--upload [--useSaved] [--sidecar]]
 | `--recent N` | Add a "recent" board with the newest N images (`-1` = all, `0` = off; config: `recent_board`) |
 | `--random N` | Add a board of N random images (`-1` = shuffle everything, `0` = off; config: `random_board`) |
 | `--thumbnails`, `--no-thumbnails` | Make thumbnails of big local images, or don't (config: `thumbnails`) |
+| `--palette NAME` | Color palette: `pixboards` (default), `dracula`, `synthwave`, `catppuccin`, `nord`, `gruvbox`, `tokyo-night`, `solarized-light`, `mono` (config: `palette`) |
 | `--reddit` | With `--recent`: sort by reddit post id |
 | `--useLists` | Also build boards from the `imageLists` URL files |
 | `--gitPush` | Push the output to `remote_url` (token in `GITHUB_PAT`) |

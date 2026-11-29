@@ -5,7 +5,7 @@ import pytest
 
 from pixBoards import TEMPLATES_DIR
 from pixBoards.arguments import parse_args
-from pixBoards.config_loader import ConfigError, build_config, make_config
+from pixBoards.config_loader import PALETTES, ConfigError, build_config, make_config
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -67,6 +67,19 @@ def test_extra_boards_and_thumbnails_from_config_or_cli(write_config):
     assert (cfg["random_board"], cfg["recent_board"], cfg["thumbnails"]) == (0, 5, False)
 
 
+def test_palette_from_config_or_cli(write_config):
+    assert config_for(write_config("masterDir: /o/m\n"))["palette"] == "pixboards"
+    p = write_config("masterDir: /o/m\npalette: Nord\n")
+    assert config_for(p)["palette"] == "nord"
+    assert config_for(p, "--palette", "mono")["palette"] == "mono"
+
+
+def test_every_palette_has_css():
+    css = Path(TEMPLATES_DIR, "template.css").read_text(encoding="utf-8")
+    blocks = {line.split('"')[1] for line in css.splitlines() if "[data-palette=" in line}
+    assert blocks == set(PALETTES) - {"pixboards"}  # pixboards is the :root default
+
+
 @pytest.mark.parametrize(
     "text, message",
     [
@@ -75,6 +88,7 @@ def test_extra_boards_and_thumbnails_from_config_or_cli(write_config):
         ("directories: []\n", "masterDir"),
         ("masterDir: /o\ndefault_layout: grid\n", "default_layout"),
         ("masterDir: [unclosed\n", "could not read"),
+        ("masterDir: /o\npalette: neon\n", "palette"),
     ],
 )
 def test_bad_configs(write_config, text, message):

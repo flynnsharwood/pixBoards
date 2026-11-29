@@ -10,6 +10,19 @@ logger = logging.getLogger(__name__)
 DEFAULT_CONFIG_FILE = "config.yml"
 CONFIG_TEMPLATE = os.path.join(TEMPLATES_DIR, "configTemplate.yml")
 LAYOUTS = ("masonry", "justified")
+# Color palettes, each a `:root[data-palette="..."]` block in templates/template.css.
+DEFAULT_PALETTE = "pixboards"
+PALETTES = (
+    DEFAULT_PALETTE,
+    "dracula",
+    "synthwave",
+    "catppuccin",
+    "nord",
+    "gruvbox",
+    "tokyo-night",
+    "solarized-light",
+    "mono",
+)
 
 
 class ConfigError(Exception):
@@ -121,6 +134,11 @@ def build_config(args):
     if layout not in LAYOUTS:
         raise ConfigError(f"default_layout must be one of {', '.join(LAYOUTS)}, not {layout!r}")
     config["default_layout"] = layout
+
+    palette = str(_override(args, "palette", config.get("palette"), DEFAULT_PALETTE)).lower()
+    if palette not in PALETTES:
+        raise ConfigError(f"palette must be one of {', '.join(PALETTES)}, not {palette!r}")
+    config["palette"] = palette
 
     if config.get("cache_file"):
         config["cache_file"] = expand_path(config["cache_file"])

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+- Color palettes: `palette` in the config (or `--palette`) picks one of `pixboards` (the
+  original grey, magenta and purple, the default), `dracula`, `synthwave`, `catppuccin`, `nord`,
+  `gruvbox`, `tokyo-night`, `solarized-light` and `mono`. Every color in `styles.css` is now a
+  CSS variable, and each palette is a block of them on `<html data-palette>`.
+
 ## 2.2.0
 - File database in the masterDir (`pixboards.sqlite3`, on by default; `local_db: false` turns it
   off, `local_db_file` moves it). Every build records each file's MD5, size, dimensions and file

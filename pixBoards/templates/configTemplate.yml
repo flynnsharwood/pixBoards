@@ -18,6 +18,11 @@ col_count: 5              # masonry columns
 row_height: 240           # justified row height in px
 margin: 20
 
+# look
+palette: pixboards        # color palette: pixboards (the original grey/magenta), dracula,
+                          # synthwave, catppuccin, nord, gruvbox, tokyo-night, solarized-light,
+                          # mono. --palette overrides it.
+
 # pages
 paginate: True
 page_size: 50

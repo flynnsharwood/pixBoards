@@ -1,5 +1,7 @@
 import argparse
 
+from pixBoards.config_loader import PALETTES
+
 
 def build_parser():
     parser = argparse.ArgumentParser(description="Generate HTML for media directories.")
@@ -22,6 +24,11 @@ def build_parser():
         action=argparse.BooleanOptionalAction,
         default=None,
         help="make thumbnails of big local images (overrides 'thumbnails' in the config)",
+    )
+    parser.add_argument(
+        "--palette",
+        choices=PALETTES,
+        help="color palette of the pages (overrides 'palette' in the config)",
     )
     parser.add_argument("--dir", type=str, help="Directory to use for the images")
     parser.add_argument("--useLists", action="store_true", help="Use list files from config")

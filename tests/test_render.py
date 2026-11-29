@@ -73,6 +73,10 @@ def test_page_escapes_names_and_has_random_button():
     assert doc.find("div", **{"class": "item", "data-ar": "2.0000"})
     assert doc.find("a", **{"data-copy": "abc"})
     assert doc.find("source", type="video/webm")
+    assert doc.find("html", **{"data-palette": "pixboards"})  # the default
+    assert parse(render_page(board.pages[0], {**CONFIG, "palette": "nord"}, "now")).find(
+        "html", **{"data-palette": "nord"}
+    )
     assert all(i.get("loading") == "lazy" for i in imgs)
 
     buttons = doc.find("button", **{"class": "random-page-btn"})

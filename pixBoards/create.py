@@ -12,6 +12,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from pixBoards import TEMPLATES_DIR, __version__
 from pixBoards.classes import NEST_SEPARATOR, Board, Page
+from pixBoards.config_loader import DEFAULT_PALETTE
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +87,7 @@ def _settings(config):
         "margin": config["margin"],
         "lazy": config["lazy_loading"],
         "source_links": config.get("source_links", False),
+        "palette": config.get("palette", DEFAULT_PALETTE),
     }
 
 
