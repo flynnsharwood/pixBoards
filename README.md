@@ -11,7 +11,7 @@ one board per folder, nested like the folders themselves.
 - **Online:** with `--upload`, images go to an image host first, and the site can be pushed to
   GitHub Pages in the same run.
 
-**[Live example →](https://flynnsharwood.github.io/exampleBoard/index.html)**
+**[Live example →](https://flynnsharwood.github.io/exampleBoard/index.html)** · **[User guide →](https://github.com/flynnsharwood/pixBoards/blob/main/docs/guide.md)**
 
 | Masonry layout | Justified layout |
 |---|---|
@@ -33,8 +33,6 @@ one board per folder, nested like the folders themselves.
   - an SQLite cache keyed on path, size and mtime stores each file's MD5, dimensions and EXIF
     date, so only new or changed files are read;
   - a warm rebuild of about 5,000 images takes about 0.3 s;
-  - color palettes, chosen in the config: the original grey and magenta, Dracula, Synthwave,
-    Catppuccin, Nord, Gruvbox, Tokyo Night, Solarized Light or plain greys
   - optional thumbnails: big local images get a small WebP copy for the grid and the index
     covers (made once, then reused), while the lightbox still opens the original.
 - **Hosting without hosting images:**
@@ -45,6 +43,8 @@ one board per folder, nested like the folders themselves.
   - a small file database in the masterDir (`pixboards.sqlite3`, on by default) keeps every
     file's hash and uploaded link, so `--upload --useSaved` rebuilds work without PostgreSQL.
 - **Viewer features:**
+  - color palettes, chosen in the config: the original grey and magenta, Dracula, Synthwave,
+    Catppuccin, Nord, Gruvbox, Tokyo Night, Solarized Light or plain greys
   - lightbox;
   - keyboard navigation (←/→ to change page, R for a random page, J to switch layout);
   - sticky toolbar with layout and size controls, remembered per browser;
@@ -100,7 +100,7 @@ flowchart LR
 - **Token never exposed.** The GitHub token for `--gitPush` is passed through a git credential
   helper, never in a URL or a log line.
 - **Tests and CI.**
-  - 44 pytest tests cover config handling, the cache, board building, uploads (with a fake host),
+  - 69 pytest tests cover config handling, the cache, board building, uploads (with a fake host),
     rendering and the CLI end to end.
   - ruff lint and format checks.
   - GitHub Actions runs everything on Python 3.10 and 3.13, and checks that the package builds.
@@ -203,6 +203,7 @@ ruff check pixBoards tests scripts && ruff format --check pixBoards tests script
 
 ## Project docs
 
+- [docs/guide.md](docs/guide.md): the full user guide, from installing to publishing
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release
 - [docs/tasks.md](docs/tasks.md): open and finished tasks
 - [docs/1.0.1-report.md](docs/1.0.1-report.md): the 1.0.1 code review and what it fixed
