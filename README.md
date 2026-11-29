@@ -19,6 +19,10 @@ one board per folder, nested like the folders themselves.
 | **Lightbox** | **Board index** |
 | ![Lightbox](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/lightbox.jpg) | ![Index page: folder tree and board cards](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/index.jpg) |
 
+**Color palettes** (`palette:` in the config, or `--palette`):
+
+![The index page in each color palette](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/palettes.jpg)
+
 ## Highlights
 
 - **Two layouts, switchable per page:**
