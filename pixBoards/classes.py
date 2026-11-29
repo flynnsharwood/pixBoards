@@ -71,13 +71,21 @@ class Board:
         logger.debug(f"Board {self.name}: {len(self.items)} items, {total} page(s)")
         return self
 
+    @property
+    def total_imgs(self) -> int:
+        """Items on this board and on every board nested below it."""
+        return self.no_of_imgs + sum(b.total_imgs for b in self.nested_boards)
+
+    def cover_images(self, n: int) -> List[MediaItem]:
+        """Up to ``n`` non-video items: this board's first, then its nested boards'."""
+        found = [i for i in self.items if not i.is_video][:n]
+        for child in self.nested_boards:
+            if len(found) >= n:
+                break
+            found += child.cover_images(n - len(found))
+        return found
+
     def first_image(self) -> Optional[MediaItem]:
         """First non-video item of this board or, failing that, of a nested board."""
-        for item in self.items:
-            if not item.is_video:
-                return item
-        for child in self.nested_boards:
-            found = child.first_image()
-            if found:
-                return found
-        return None
+        covers = self.cover_images(1)
+        return covers[0] if covers else None

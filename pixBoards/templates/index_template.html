@@ -10,8 +10,7 @@
 </head>
 {% macro row(node) %}
 <span class="count">[{{ node.count }}]</span>
-{% if node.thumb %}<img class="thumb" src="{{ node.thumb }}" alt="" loading="lazy" decoding="async">{% else %}<span class="thumb"></span>{% endif %}
-<a class="link" href="{{ node.href|urlencode }}">{{ node.name }}</a>
+<a class="link" href="{{ node.href|urlencode }}" data-id="{{ node.id }}"{% if node.children %} data-folder{% endif %}>{{ node.name }}</a>
 {% endmacro %}
 <body class="index-page" style="--margin: {{ settings.margin }}px;">
     <h1>{{ title }}</h1>
@@ -27,22 +26,59 @@
         </div>
     </header>
 
-    <main class="board-tree">
-        <ul>
+    <main class="index-split">
+        <nav class="board-tree" aria-label="Board folders">
+            <ul>
 {% for node in tree recursive %}
-            <li data-name="{{ node.name|lower }}">
+                <li data-name="{{ node.name|lower }}" data-id="{{ node.id }}">
 {% if node.children %}
-                <details open>
-                    <summary>{{ row(node) }}</summary>
-                    <ul>{{ loop(node.children) }}</ul>
-                </details>
+                    <details open>
+                        <summary>{{ row(node) }}</summary>
+                        <ul>{{ loop(node.children) }}</ul>
+                    </details>
 {% else %}
-                {{ row(node) }}
+                    {{ row(node) }}
 {% endif %}
-            </li>
+                </li>
 {% endfor %}
-        </ul>
-        <p class="no-results" hidden>No boards match.</p>
+            </ul>
+            <p class="no-results" hidden>No boards match.</p>
+        </nav>
+
+        <section class="board-cards" data-root="{{ root }}" data-root-title="{{ root_title }}" aria-live="polite">
+            <div class="cards-head">
+                <a class="cards-up" href="#" hidden title="Up one folder">&lsaquo;</a>
+                <h2 class="cards-title">{{ root_title }}</h2>
+                <a class="open-board" hidden></a>
+            </div>
+            <div class="levels">
+{% for level in levels %}
+                <div class="cards-level">
+{% if not loop.first %}
+                    <h3 class="level-label">Level {{ loop.index }}</h3>
+{% endif %}
+                    <div class="cards">
+{% for card in level %}
+                        <a class="card{% if card.children %} folder{% endif %}" href="{{ card.href|urlencode }}"
+                           data-id="{{ card.id }}" data-parent="{{ card.parent }}" data-depth="{{ card.depth }}"
+                           data-order="{{ card.order }}" data-name="{{ card.name|lower }}"
+                           data-title="{{ card.name }}" data-own="{{ card.own }}">
+                            <div class="cover cover-{{ card.covers|length }}">
+{% for src in card.covers %}
+                                <img src="{{ src }}" alt="" loading="lazy" decoding="async">
+{% endfor %}
+                            </div>
+                            <div class="card-title">{{ card.name }}</div>
+                            <div class="card-meta">{{ card.count }} images{% if card.children %} · {{ card.sub_count }} boards{% endif %}</div>
+                            <div class="card-location">{{ card.location }}</div>
+                        </a>
+{% endfor %}
+                    </div>
+                </div>
+{% endfor %}
+            </div>
+            <p class="no-cards" hidden>No boards here.</p>
+        </section>
     </main>
 
     <footer>

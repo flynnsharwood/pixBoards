@@ -395,8 +395,122 @@ function initIndexSearch() {
     });
 }
 
+// ---------------------------------------------------------------------------
+// Index page: the cards on the right show every board below the folder
+// selected in the tree, one group per level (its boards, then theirs, ...).
+// Every card is in the page; they are regrouped on each change. The selected
+// folder lives in the URL hash (#board=<name>) so back/forward work.
+// ---------------------------------------------------------------------------
+const NEST_SEPARATOR = "_~";
+
+function initIndexCards() {
+    const pane = document.querySelector(".board-cards");
+    if (!pane) return;
+    const root = pane.dataset.root;
+    const levels = pane.querySelector(".levels");
+    const cards = [...pane.querySelectorAll(".card")]
+        .sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
+    const byId = new Map(cards.map((c) => [c.dataset.id, c]));
+    const treeItems = [...document.querySelectorAll(".board-tree li")];
+    const title = pane.querySelector(".cards-title");
+    const up = pane.querySelector(".cards-up");
+    const open = pane.querySelector(".open-board");
+    const empty = pane.querySelector(".no-cards");
+    const input = document.getElementById("boardSearch");
+    let current = root;
+
+    const hashFor = (id) => (id === root ? "#" : "#board=" + encodeURIComponent(id));
+
+    function fromHash() {
+        const m = location.hash.match(/^#board=(.+)$/);
+        if (!m) return root;
+        let id;
+        try { id = decodeURIComponent(m[1]); } catch (e) { return root; }
+        return byId.has(id) ? id : root;
+    }
+
+    function revealInTree(id) {
+        const li = treeItems.find((x) => x.dataset.id === id);
+        if (!li) return;
+        for (let d = li.parentElement.closest("details"); d; d = d.parentElement.closest("details")) {
+            d.open = true;
+        }
+        li.scrollIntoView({ block: "nearest" });
+    }
+
+    const below = (c, id) => id === "" || c.dataset.id.startsWith(id + NEST_SEPARATOR);
+
+    function groups(q) {
+        if (q) return [cards.filter((c) => c.dataset.name.includes(q))];
+        const byDepth = new Map();
+        for (const c of cards) {
+            if (!below(c, current)) continue;
+            const d = Number(c.dataset.depth);
+            if (!byDepth.has(d)) byDepth.set(d, []);
+            byDepth.get(d).push(c);
+        }
+        return [...byDepth.keys()].sort((a, b) => a - b).map((d) => byDepth.get(d));
+    }
+
+    function render() {
+        const q = input ? input.value.trim().toLowerCase() : "";
+        const found = groups(q).filter((g) => g.length);
+        levels.replaceChildren(...found.map((group, i) => {
+            const level = document.createElement("div");
+            level.className = "cards-level";
+            if (i > 0) {
+                const label = document.createElement("h3");
+                label.className = "level-label";
+                label.textContent = `Level ${i + 1}`;
+                level.append(label);
+            }
+            const grid = document.createElement("div");
+            grid.className = "cards";
+            grid.append(...group);
+            level.append(grid);
+            return level;
+        }));
+        const shown = found.reduce((n, g) => n + g.length, 0);
+        const card = byId.get(current);
+        if (q) title.textContent = `Boards matching “${input.value.trim()}”`;
+        else title.textContent = card ? card.dataset.title : pane.dataset.rootTitle;
+        up.hidden = Boolean(q) || !card;
+        if (card) up.href = hashFor(card.dataset.parent);
+        const own = card ? Number(card.dataset.own) : 0;
+        open.hidden = Boolean(q) || own === 0;
+        if (!open.hidden) {
+            open.href = card.getAttribute("href");
+            open.textContent = `Open “${card.dataset.title}” (${own} images)`;
+        }
+        if (empty) empty.hidden = shown > 0;
+        for (const li of treeItems) li.classList.toggle("selected", !q && li.dataset.id === current);
+    }
+
+    function select(id) {
+        current = id;
+        render();
+        if (id !== root) revealInTree(id);
+    }
+
+    // Folders (cards and tree links) open in the right pane; boards open normally.
+    document.addEventListener("click", (e) => {
+        const a = e.target.closest("a.card.folder, .board-tree a.link[data-folder]");
+        if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (input && input.value) {
+            input.value = "";
+            input.dispatchEvent(new Event("input"));
+        }
+        location.hash = hashFor(a.dataset.id);
+    });
+    window.addEventListener("hashchange", () => select(fromHash()));
+    if (input) input.addEventListener("input", render);
+    select(fromHash());
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     initBoardPage();
     initBackToTop();
     initIndexSearch();
+    initIndexCards();
 });

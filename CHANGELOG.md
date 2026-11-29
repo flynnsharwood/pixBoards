@@ -10,6 +10,12 @@
 - `--upload` works with configs that have no database keys.
 - Schema upgrades lock `image_cache` only when a column is actually missing, so pixBoards can run
   while imguploader uploads.
+- New index page: the folder tree (no thumbnails) on the left two fifths; on the right, every board
+  below the selected folder as Pinterest-style cards (a three-image cover, name, image and board
+  counts, location), its own boards first and each deeper level after a break. Clicking a folder
+  switches without a page load; the URL hash keeps the folder for back/forward, and the search box
+  filters both sides. The two sides stack on phones.
+- Folders in the index count the images of their nested boards (they showed `[0]`).
 
 ## 1.0.1
 

@@ -93,14 +93,83 @@ def test_index_tree():
     root = Board("r", "/o", [], dummy=True)
     child = Board("r_~c", "/o", [MediaItem("http://h/a.jpg")])
     root.nested_boards.append(child)
-    doc = parse(render_index([root], CONFIG, "now"))
-    assert [a["href"] for a in doc.find("a", **{"class": "link"})] == [
-        "r_001.html",
-        "r_~c_001.html",
-    ]
-    assert doc.find("img", **{"class": "thumb", "src": "http://h/a.jpg"})
+    html = render_index([root], CONFIG, "now")
+    doc = parse(html)
+    links = doc.find("a", **{"class": "link"})
+    assert [a["href"] for a in links] == ["r_001.html", "r_~c_001.html"]
+    assert "data-folder" in links[0] and "data-folder" not in links[1]
     assert doc.find("details")
     assert doc.find("input", id="boardSearch")
+    assert "[1]" in html  # a folder counts the images of its nested boards
+    assert not doc.find("img", **{"class": "thumb"})  # the tree has no thumbnails
+
+    folder = doc.find("a", **{"class": "card folder"})
+    board = doc.find("a", **{"class": "card"})
+    assert [c["data-id"] for c in folder] == ["r"]
+    assert [c["data-id"] for c in board] == ["r_~c"]
+    assert board[0]["data-parent"] == "r" and board[0]["data-depth"] == "1"
+    assert doc.find("img", src="http://h/a.jpg")  # the folder's cover comes from its child
+    assert doc.find("section", **{"class": "board-cards", "data-root": ""})
+
+
+class Levels(HTMLParser):
+    """Card ids per level and the card-location texts."""
+
+    def __init__(self):
+        super().__init__()
+        self.levels, self.locations, self._in_location = [], [], False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if a.get("class") == "cards-level":
+            self.levels.append([])
+        elif tag == "a" and a.get("class") in ("card", "card folder"):
+            self.levels[-1].append(a["data-id"])
+        self._in_location = a.get("class") == "card-location"
+
+    def handle_data(self, data):
+        if self._in_location:
+            self.locations.append(data)
+            self._in_location = False
+
+
+def test_index_cards_grouped_by_level():
+    top = Board("r", "/o", [], dummy=True)
+    child = Board("r_~c", "/o", [MediaItem("http://h/a.jpg")])
+    grandchild = Board("r_~c_~g", "/o", [MediaItem("http://h/b.jpg")])
+    child.nested_boards.append(grandchild)
+    top.nested_boards.append(child)
+    other = Board("s", "/o", [MediaItem("http://h/s.jpg")])
+    html = render_index([top, other], CONFIG, "now")
+    doc = Levels()
+    doc.feed(html)
+    assert doc.levels == [["r", "s"], ["r_~c"], ["r_~c_~g"]]
+    assert html.count('class="level-label"') == 2  # a break before each deeper level
+    assert doc.locations == ["index", "index", "r", "r › c"]
+
+
+def test_sub_index_shows_its_children():
+    folder = Board("r", "/o", [], dummy=True)
+    child = Board("r_~c", "/o", [MediaItem("http://h/a.jpg")])
+    folder.nested_boards.append(child)
+    doc = parse(render_index(folder.nested_boards, CONFIG, "now", board=folder))
+    card = doc.find("a", **{"class": "card"})[0]
+    assert card["data-parent"] == "r"
+    assert doc.find("section", **{"class": "board-cards", "data-root": "r"})
+
+
+def test_cover_images_and_total():
+    root = Board("r", "/o", [MediaItem("http://h/v.mp4"), MediaItem("http://h/a.jpg")])
+    root.nested_boards = [
+        Board("r_~c", "/o", [MediaItem(f"http://h/c{i}.jpg") for i in range(3)]),
+    ]
+    assert root.total_imgs == 5
+    assert [i.src for i in root.cover_images(3)] == [
+        "http://h/a.jpg",
+        "http://h/c0.jpg",
+        "http://h/c1.jpg",
+    ]
+    assert root.first_image().src == "http://h/a.jpg"
 
 
 def test_pinterest_source_links():

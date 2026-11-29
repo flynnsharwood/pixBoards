@@ -106,30 +106,69 @@ def render_page(page: Page, config, timestamp: str) -> str:
     )
 
 
+COVER_IMAGES = 3  # images in a board card's collage
+
+
 def _tree(boards, padding):
-    """Nested dicts for the index template, biggest boards first."""
+    """Nested dicts for the index template, biggest boards first.
+
+    ``count`` includes nested boards, ``own`` is the board's own items; ``id`` is the
+    board's full name and ``parent`` its parent's (what the cards are filtered by).
+    """
     nodes = []
-    for b in sorted(boards, key=lambda x: x.no_of_imgs, reverse=True):
-        thumb = b.first_image()
+    for b in sorted(boards, key=lambda x: x.total_imgs, reverse=True):
+        parts = b.name.split(NEST_SEPARATOR)
         nodes.append(
             {
+                "id": b.name,
+                "parent": b.parent,
+                "depth": len(parts) - 1,
+                "location": " › ".join(parts[:-1]) or "index",
                 "name": b.clean_name,
                 "href": b.page_filename(1, padding),
-                "count": b.no_of_imgs,
-                "thumb": thumb.src if thumb else None,
+                "count": b.total_imgs,
+                "own": b.no_of_imgs,
+                "sub_count": len(b.nested_boards),
+                "covers": [i.src for i in b.cover_images(COVER_IMAGES)],
                 "children": _tree(b.nested_boards, padding),
             }
         )
     return nodes
 
 
+def _flatten(nodes):
+    """Every node of the tree, parents before their children."""
+    for node in nodes:
+        yield node
+        yield from _flatten(node["children"])
+
+
+def _levels(cards):
+    """Cards grouped by nesting depth, shallowest first, keeping tree order in each group."""
+    groups = {}
+    for card in cards:
+        groups.setdefault(card["depth"], []).append(card)
+    return [groups[d] for d in sorted(groups)]
+
+
 def render_index(boards, config, timestamp: str, board: Board = None) -> str:
-    """The root index (``board=None``) or the sub-index of a folder board."""
+    """The root index (``board=None``) or the sub-index of a folder board.
+
+    Left: the board tree. Right: a card for every board below the shown folder, one group
+    per level (its boards, then theirs, ...); the page script regroups for other folders.
+    """
     padding = config["padding"]
+    tree = _tree(boards, padding)
+    cards = list(_flatten(tree))
+    for n, card in enumerate(cards):
+        card["order"] = n
     return ENV.get_template("index_template.html").render(
         title=board.clean_name if board else "Index",
         breadcrumb=breadcrumb(board.name if board else "", padding),
-        tree=_tree(boards, padding),
+        tree=tree,
+        levels=_levels(cards),
+        root=board.name if board else "",
+        root_title=board.clean_name if board else "All boards",
         settings=_settings(config),
         version=__version__,
         timestamp=timestamp,
