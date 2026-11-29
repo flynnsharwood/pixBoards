@@ -26,8 +26,9 @@ WIZARDS = PREFIX + "wizards_001.html"
 GOOD_DES = PREFIX + "good des_001.html"
 
 # Published name -> PNG taken below.
+# docs/screenshots/index.jpg comes from the example site (scripts/example_site.py), whose
+# nested public-domain boards show the index better than this two-board demo.
 README_SHOTS = {
-    "index.jpg": "01-index.png",
     "board-masonry.jpg": "02-wizards-masonry.png",
     "board-justified.jpg": "03-gooddes-justified.png",
     "lightbox.jpg": "04-gooddes-lightbox.png",
