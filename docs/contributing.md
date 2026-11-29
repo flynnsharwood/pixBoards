@@ -418,7 +418,6 @@ repositories, and never make pixBoards create or alter imguploader's other table
 - **Linux paths.** Windows drives are reached as `/mnt/c` etc.
 - **Style:** ruff (line length 100; rules E9, F, B, E722, I). Prefer small functions with
   docstrings that say *why*; comments explain decisions, not syntax.
-- **Git:** no AI attribution trailers in commit messages.
 
 ## 8. Recipes for common changes
 
