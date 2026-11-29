@@ -10,8 +10,6 @@ below. The detailed plan, including imgUploader and the database design, is in
 - [ ] Add pixBoards as a trusted publisher on PyPI (needed by the publish workflow; 1.0.1 was uploaded by hand)
 - [ ] Storage layer: one module owning all SQL, the unified schema with migrations, a `boards` table replacing `savedBoards` (plan section 3)
 - [ ] Merge imgUploader as a `pixboards-upload` bulk command with 20 images per imgchest post (plan section 2). imgUploader has since been refactored into a tested `imguploader` package with the same `image_cache` schema, which makes a merge straightforward (plan section 2, "Update")
-- [ ] Index page redesign (next update): split the page in half. Left half: the original root structure as a plain tree (names, counts, collapsible folders, search) with no thumbnails. Right half: the boards of the selected folder as Pinterest-style thumbnail cards (large cover image, board name and count below), shown for the folder clicked in the tree. On phones the two halves stack. Retake the README index screenshot afterwards (plan section 1)
-- [ ] Index tree shows `[0]` for folders that only hold sub-boards (`pinterest`, `coerciasink`); show the total of their sub-boards instead
 - [ ] Board pages on phones keep the saved desktop column count (5 columns at 390px wide); cap columns by viewport width
 - [ ] HEIC files are listed but browsers (except Safari) can't show them; convert or skip them
 - [ ] Video sizes aren't known before they load (no ffprobe); justified rows with videos adjust once metadata arrives
@@ -50,6 +48,8 @@ started; the current hosts stay as they are until then.
       Cloudflare Tunnel. Full control, but you have to keep it running.
 
 ## Done after 1.0.1
+- [x] 2.0.0 index page: folder tree on the left two fifths (no thumbnails), board cards on the right grouped by level with a three-image cover, counts and location; README index screenshot retaken
+- [x] Index folders count their nested boards' images (they showed `[0]`)
 - [x] Several imgchest accounts, one API key each, with failover (401/403 move on to the next account); `--account`, `imgchest_accounts`; links record their account
 - [x] Full accounts are flagged in the `imgchest_accounts` table (keyed by a key fingerprint, shared by both tools). A storage refusal sets the flag automatically, `imguploader accounts --flag-full/--unflag` sets or clears it by hand, and flagged accounts are skipped. Account `hlsdfd` is flagged (over its 10 GB)
 - [x] Schema upgrades only lock `image_cache` when a column is missing (fixed a deadlock with a running imguploader)

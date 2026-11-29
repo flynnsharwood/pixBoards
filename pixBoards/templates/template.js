@@ -480,7 +480,7 @@ function initIndexCards() {
         open.hidden = Boolean(q) || own === 0;
         if (!open.hidden) {
             open.href = card.getAttribute("href");
-            open.textContent = `Open “${card.dataset.title}” (${own} images)`;
+            open.textContent = `Open “${card.dataset.title}” (${own} image${own === 1 ? "" : "s"})`;
         }
         if (empty) empty.hidden = shown > 0;
         for (const li of treeItems) li.classList.toggle("selected", !q && li.dataset.id === current);

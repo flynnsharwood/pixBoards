@@ -1,15 +1,25 @@
-"""Take README screenshots of a built pixBoards site with Playwright.
+"""Take README screenshots of a pixBoards demo site with Playwright.
 
 Usage:
-    python scripts/screenshots.py [--site ~/Desktop/pinterest] [--out ~/Desktop/pixboards_screenshots]
+    python scripts/screenshots.py [--source ~/gallery-dl/pinterest] [--out ~/Desktop/pixboards_screenshots]
+                                  [--readme docs/screenshots]
 
-Needs `pip install playwright` and `playwright install chromium`. Writes full-size PNGs;
-the README uses JPEG copies in docs/screenshots/ (see `--readme`).
+Builds a demo site from only the DEMO_BOARDS folders of the gallery-dl download (kept at
+their real place, pinterest/coerciasink/<board>, so the index shows nested levels), then
+screenshots it. Needs `pip install playwright` and `playwright install chromium`. Writes
+full-size PNGs to --out; --readme also writes the JPEG copies the README uses.
 """
 
 import argparse
+import os
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import quote
+
+# Only these boards appear in published screenshots.
+DEMO_BOARDS = ["coerciasink/wizards", "coerciasink/good des"]
 
 PREFIX = "pinterest_~coerciasink_~"
 WIZARDS = PREFIX + "wizards_001.html"
@@ -17,6 +27,7 @@ GOOD_DES = PREFIX + "good des_001.html"
 
 # Published name -> PNG taken below.
 README_SHOTS = {
+    "index.jpg": "01-index.png",
     "board-masonry.jpg": "02-wizards-masonry.png",
     "board-justified.jpg": "03-gooddes-justified.png",
     "lightbox.jpg": "04-gooddes-lightbox.png",
@@ -42,6 +53,41 @@ def use_layout(page, want):
         settle(page)
 
 
+def build_demo(source, out):
+    """Copy (hard-link where possible) the demo boards and build the site; returns its folder."""
+    work = out / "demo"
+    shutil.rmtree(work, ignore_errors=True)
+    library = work / "library" / source.name
+    for board in DEMO_BOARDS:
+        dest = library / board
+        dest.parent.mkdir(parents=True, exist_ok=True)
+
+        def link(src, dst):
+            try:
+                os.link(src, dst)
+            except OSError:
+                shutil.copy2(src, dst)
+
+        shutil.copytree(source / board, dest, copy_function=link)
+    site = work / "site"
+    config = work / "site.yml"
+    config.write_text(
+        f"masterDir: {str(site)!r}\n"
+        f"directories:\n  - {str(library)!r}\n"
+        f"cache_file: {str(work / 'media.sqlite3')!r}\n",
+        encoding="utf-8",
+    )
+    # Build with this checkout's pixBoards, whatever is installed.
+    repo = Path(__file__).resolve().parent.parent
+    env = {
+        **os.environ,
+        "PYTHONPATH": os.pathsep.join(filter(None, [str(repo), os.environ.get("PYTHONPATH")])),
+    }
+    cmd = [sys.executable, "-m", "pixBoards", "--config", str(config)]
+    subprocess.run(cmd, cwd=work, env=env, check=True)
+    return site
+
+
 def take(site, out):
     from playwright.sync_api import sync_playwright
 
@@ -57,9 +103,12 @@ def take(site, out):
         page.goto(url("index.html"))
         settle(page)
         page.screenshot(path=out / "01-index.png")
-        page.fill("input[type=search], input[placeholder*=ilter]", "wizards")
+        page.click('.board-tree a.link[data-folder] >> text="coerciasink"')
+        settle(page)
+        page.screenshot(path=out / "01b-index-folder.png")
+        page.fill("#boardSearch", "wiz")
         page.wait_for_timeout(400)
-        page.screenshot(path=out / "01b-index-search-wizards.png")
+        page.screenshot(path=out / "01c-index-search.png")
 
         page.goto(url(WIZARDS))
         settle(page)
@@ -116,7 +165,12 @@ def export_readme(out, dest, width=1440):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--site", type=Path, default=Path.home() / "Desktop/pinterest")
+    parser.add_argument(
+        "--source",
+        type=Path,
+        default=Path.home() / "gallery-dl/pinterest",
+        help="gallery-dl download that holds DEMO_BOARDS (read only)",
+    )
     parser.add_argument("--out", type=Path, default=Path.home() / "Desktop/pixboards_screenshots")
     parser.add_argument(
         "--readme",
@@ -125,9 +179,11 @@ def main():
         help="also write the README JPEGs to DIR (docs/screenshots)",
     )
     args = parser.parse_args()
-    take(args.site.expanduser(), args.out.expanduser())
+    out = args.out.expanduser()
+    site = build_demo(args.source.expanduser(), out)
+    take(site, out)
     if args.readme:
-        export_readme(args.out.expanduser(), args.readme)
+        export_readme(out, args.readme)
 
 
 if __name__ == "__main__":

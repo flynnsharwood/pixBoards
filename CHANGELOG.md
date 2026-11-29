@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
 - Several imgchest accounts, one key each (`IMG_CHEST_API_KEY_<NAME>`). A refused key fails over
   to the next account. `--account` or `imgchest_accounts` picks which to use. Links record
   their account.

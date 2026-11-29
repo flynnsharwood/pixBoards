@@ -172,6 +172,26 @@ def test_cover_images_and_total():
     assert root.first_image().src == "http://h/a.jpg"
 
 
+def test_folder_cover_takes_one_image_per_board_in_turn():
+    folder = Board("f", "/o", [], dummy=True)
+    folder.nested_boards = [
+        Board("f_~a", "/o", [MediaItem(f"http://h/a{i}.jpg") for i in range(3)]),
+        Board("f_~b", "/o", [MediaItem(f"http://h/b{i}.jpg") for i in range(3)]),
+    ]
+    assert [i.src for i in folder.cover_images(3)] == [
+        "http://h/a0.jpg",
+        "http://h/b0.jpg",
+        "http://h/a1.jpg",
+    ]
+
+
+def test_index_card_counts_are_pluralised():
+    folder = Board("f", "/o", [], dummy=True)
+    folder.nested_boards = [Board("f_~a", "/o", [MediaItem("http://h/a.jpg")])]
+    html = render_index([folder], CONFIG, "now")
+    assert "1 image · 1 board<" in html
+
+
 def test_pinterest_source_links():
     items = [
         MediaItem("http://h/pinterest_111.jpg"),

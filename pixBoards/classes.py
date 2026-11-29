@@ -77,12 +77,14 @@ class Board:
         return self.no_of_imgs + sum(b.total_imgs for b in self.nested_boards)
 
     def cover_images(self, n: int) -> List[MediaItem]:
-        """Up to ``n`` non-video items: this board's first, then its nested boards'."""
+        """Up to ``n`` non-video items: this board's own first, then one from each nested
+        board in turn (so a folder's cover shows several of its boards)."""
         found = [i for i in self.items if not i.is_video][:n]
-        for child in self.nested_boards:
-            if len(found) >= n:
-                break
-            found += child.cover_images(n - len(found))
+        pools = [child.cover_images(n) for child in self.nested_boards]
+        while len(found) < n and any(pools):
+            for pool in pools:
+                if pool and len(found) < n:
+                    found.append(pool.pop(0))
         return found
 
     def first_image(self) -> Optional[MediaItem]:

@@ -17,7 +17,7 @@ one board per folder, nested like the folders themselves.
 |---|---|
 | ![Masonry board page](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/board-masonry.jpg) | ![Justified board page](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/board-justified.jpg) |
 | **Lightbox** | **Board index** |
-| ![Lightbox](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/lightbox.jpg) | ![Index page](https://cdn.imgchest.com/files/4apc5px5gv4.png) |
+| ![Lightbox](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/lightbox.jpg) | ![Index page: folder tree and board cards](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/index.jpg) |
 
 ## Highlights
 
@@ -186,8 +186,8 @@ ruff check pixBoards tests scripts && ruff format --check pixBoards tests script
 - `scripts/publish.sh` builds named profiles and pushes them to GitHub Pages. Its profiles live
   in `scripts/publish.conf`; start from `publish.conf.example`.
 - `scripts/release.sh` builds, checks, uploads and tags a release.
-- `scripts/screenshots.py` retakes the README screenshots from a built site with Playwright
-  (`--readme docs/screenshots` writes the JPEGs used here).
+- `scripts/screenshots.py` builds a small demo site from two gallery-dl boards and retakes the
+  README screenshots with Playwright (`--readme docs/screenshots` writes the JPEGs used here).
 
 ## Project docs
 

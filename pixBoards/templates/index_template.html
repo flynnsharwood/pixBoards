@@ -69,7 +69,7 @@
 {% endfor %}
                             </div>
                             <div class="card-title">{{ card.name }}</div>
-                            <div class="card-meta">{{ card.count }} images{% if card.children %} · {{ card.sub_count }} boards{% endif %}</div>
+                            <div class="card-meta">{{ card.count }} image{{ 's' if card.count != 1 }}{% if card.children %} · {{ card.sub_count }} board{{ 's' if card.sub_count != 1 }}{% endif %}</div>
                             <div class="card-location">{{ card.location }}</div>
                         </a>
 {% endfor %}
