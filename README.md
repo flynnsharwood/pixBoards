@@ -13,9 +13,11 @@ one board per folder, nested like the folders themselves.
 
 **[Live example →](https://flynnsharwood.github.io/exampleBoard/index.html)**
 
-| Board index | Board page |
+| Masonry layout | Justified layout |
 |---|---|
-| ![Index page](https://cdn.imgchest.com/files/4apc5px5gv4.png) | ![Board page](https://cdn.imgchest.com/files/yrgcnjaxew4.png) |
+| ![Masonry board page](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/board-masonry.jpg) | ![Justified board page](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/board-justified.jpg) |
+| **Lightbox** | **Board index** |
+| ![Lightbox](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/lightbox.jpg) | ![Index page](https://cdn.imgchest.com/files/4apc5px5gv4.png) |
 
 ## Highlights
 
@@ -159,6 +161,8 @@ pixBoards 1.0.1 was developed and tested on Pinterest boards downloaded with gal
    links, tick **Pinterest links** in the toolbar, or set `source_links: true` in the config.
    Each image then gets a hover badge, and the lightbox gets a link (or press **P**).
 
+   ![Pinterest links turned on](https://raw.githubusercontent.com/flynnsharwood/pixBoards/main/docs/screenshots/pinterest-links.jpg)
+
 pixBoards only reads the file name, so keep gallery-dl's default naming; renamed files just get
 no link. The links also work for `--upload` boards and for URL lists.
 
@@ -182,6 +186,8 @@ ruff check pixBoards tests scripts && ruff format --check pixBoards tests script
 - `scripts/publish.sh` builds named profiles and pushes them to GitHub Pages. Its profiles live
   in `scripts/publish.conf`; start from `publish.conf.example`.
 - `scripts/release.sh` builds, checks, uploads and tags a release.
+- `scripts/screenshots.py` retakes the README screenshots from a built site with Playwright
+  (`--readme docs/screenshots` writes the JPEGs used here).
 
 ## Project docs
 
